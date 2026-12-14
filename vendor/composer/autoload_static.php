@@ -30,6 +30,7 @@ class ComposerStaticInita26c4bdad765cb846dff11dbf2a26773
         'WaffoPancake\\Dedup\\In_Memory_Event_Store' => __DIR__ . '/../..' . '/includes/Dedup/In_Memory_Event_Store.php',
         'WaffoPancake\\Dedup\\WP_Transient_Event_Store' => __DIR__ . '/../..' . '/includes/Dedup/WP_Transient_Event_Store.php',
         'WaffoPancake\\Dedup\\Waffo_Event_Deduplicator' => __DIR__ . '/../..' . '/includes/Dedup/Waffo_Event_Deduplicator.php',
+        'WaffoPancake\\Gateway\\Checkout_Product' => __DIR__ . '/../..' . '/includes/Gateway/Checkout_Product.php',
         'WaffoPancake\\Money\\Waffo_Money' => __DIR__ . '/../..' . '/includes/Money/Waffo_Money.php',
         'WaffoPancake\\Order\\Order_Status_Mapper' => __DIR__ . '/../..' . '/includes/Order/Order_Status_Mapper.php',
         'WaffoPancake\\Order\\Waffo_Order_Sync' => __DIR__ . '/../..' . '/includes/Order/Waffo_Order_Sync.php',

@@ -15,6 +15,7 @@ return array(
     'WaffoPancake\\Dedup\\In_Memory_Event_Store' => $baseDir . '/includes/Dedup/In_Memory_Event_Store.php',
     'WaffoPancake\\Dedup\\WP_Transient_Event_Store' => $baseDir . '/includes/Dedup/WP_Transient_Event_Store.php',
     'WaffoPancake\\Dedup\\Waffo_Event_Deduplicator' => $baseDir . '/includes/Dedup/Waffo_Event_Deduplicator.php',
+    'WaffoPancake\\Gateway\\Checkout_Product' => $baseDir . '/includes/Gateway/Checkout_Product.php',
     'WaffoPancake\\Money\\Waffo_Money' => $baseDir . '/includes/Money/Waffo_Money.php',
     'WaffoPancake\\Order\\Order_Status_Mapper' => $baseDir . '/includes/Order/Order_Status_Mapper.php',
     'WaffoPancake\\Order\\Waffo_Order_Sync' => $baseDir . '/includes/Order/Waffo_Order_Sync.php',

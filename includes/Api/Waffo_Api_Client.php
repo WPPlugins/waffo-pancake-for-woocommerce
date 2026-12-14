@@ -45,7 +45,25 @@ class Waffo_Api_Client
     public function create_checkout_session(array $payload): array
     {
         $response = $this->post('/v1/actions/checkout/create-session', $payload);
-        return $response['data'];
+        $session = $response['data'] ?? null;
+        if (empty($session['sessionId']) || empty($session['checkoutUrl'])) {
+            throw new Waffo_Api_Exception('Missing Waffo checkout session.');
+        }
+        return $session;
+    }
+
+    public function verify_onetime_product(string $id, string $store): void
+    {
+        $result = $this->post('/v1/graphql', [
+            'query'     => 'query CheckoutProduct($id: String!) { product: onetimeProduct(id: $id) { id storeId status } }',
+            'variables' => ['id' => $id],
+        ]);
+        $product = $result['data']['product'] ?? [];
+        if (!empty($result['errors']) || $store === '' || ($product['storeId'] ?? '') !== $store
+            || ($product['id'] ?? '') !== $id || ($product['status'] ?? '') !== 'active'
+        ) {
+            throw new Waffo_Api_Exception('Check the linked one-time product and store.', 200, 'product_mismatch');
+        }
     }
 
     /**
@@ -82,7 +100,12 @@ class Waffo_Api_Client
 
         $response = $this->post('/v1/actions/refund-ticket/create-ticket', $payload);
 
-        return $response['data'];
+        $ticket = $response['data']['ticket'] ?? null;
+        if (empty($ticket['id']) || empty($ticket['status'])) {
+            throw new Waffo_Api_Exception('Refund confirmation is missing. Check the Waffo Dashboard before retrying.');
+        }
+
+        return $ticket;
     }
 
     /**
