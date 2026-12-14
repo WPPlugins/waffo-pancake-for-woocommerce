@@ -24,6 +24,7 @@ class ComposerStaticInita26c4bdad765cb846dff11dbf2a26773
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
         'WaffoPancake\\Api\\Waffo_Api_Client' => __DIR__ . '/../..' . '/includes/Api/Waffo_Api_Client.php',
         'WaffoPancake\\Api\\Waffo_Api_Exception' => __DIR__ . '/../..' . '/includes/Api/Waffo_Api_Exception.php',
+        'WaffoPancake\\Api\\Webhook_Client' => __DIR__ . '/../..' . '/includes/Api/Webhook_Client.php',
         'WaffoPancake\\Cron\\Waffo_Order_Reconciler' => __DIR__ . '/../..' . '/includes/Cron/Waffo_Order_Reconciler.php',
         'WaffoPancake\\Cron\\Waffo_Reconcile_Scheduler' => __DIR__ . '/../..' . '/includes/Cron/Waffo_Reconcile_Scheduler.php',
         'WaffoPancake\\Dedup\\Event_Store_Interface' => __DIR__ . '/../..' . '/includes/Dedup/Event_Store_Interface.php',
@@ -48,6 +49,9 @@ class ComposerStaticInita26c4bdad765cb846dff11dbf2a26773
         'WaffoPancake\\Subscription\\Subscription_Sync' => __DIR__ . '/../..' . '/includes/Subscription/Subscription_Sync.php',
         'WaffoPancake\\Waffo_Settings' => __DIR__ . '/../..' . '/includes/Waffo_Settings.php',
         'WaffoPancake\\Webhook\\Waffo_Webhook_Controller' => __DIR__ . '/../..' . '/includes/Webhook/Waffo_Webhook_Controller.php',
+        'WaffoPancake\\Webhook\\Webhook_Registration' => __DIR__ . '/../..' . '/includes/Webhook/Webhook_Registration.php',
+        'WaffoPancake\\Webhook\\Webhook_Setup' => __DIR__ . '/../..' . '/includes/Webhook/Webhook_Setup.php',
+        'WaffoPancake\\Webhook\\Webhook_Setup_Notice' => __DIR__ . '/../..' . '/includes/Webhook/Webhook_Setup_Notice.php',
     );
 
     public static function getInitializer(ClassLoader $loader)

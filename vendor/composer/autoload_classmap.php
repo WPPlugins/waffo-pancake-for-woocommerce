@@ -9,6 +9,7 @@ return array(
     'Composer\\InstalledVersions' => $vendorDir . '/composer/InstalledVersions.php',
     'WaffoPancake\\Api\\Waffo_Api_Client' => $baseDir . '/includes/Api/Waffo_Api_Client.php',
     'WaffoPancake\\Api\\Waffo_Api_Exception' => $baseDir . '/includes/Api/Waffo_Api_Exception.php',
+    'WaffoPancake\\Api\\Webhook_Client' => $baseDir . '/includes/Api/Webhook_Client.php',
     'WaffoPancake\\Cron\\Waffo_Order_Reconciler' => $baseDir . '/includes/Cron/Waffo_Order_Reconciler.php',
     'WaffoPancake\\Cron\\Waffo_Reconcile_Scheduler' => $baseDir . '/includes/Cron/Waffo_Reconcile_Scheduler.php',
     'WaffoPancake\\Dedup\\Event_Store_Interface' => $baseDir . '/includes/Dedup/Event_Store_Interface.php',
@@ -33,4 +34,7 @@ return array(
     'WaffoPancake\\Subscription\\Subscription_Sync' => $baseDir . '/includes/Subscription/Subscription_Sync.php',
     'WaffoPancake\\Waffo_Settings' => $baseDir . '/includes/Waffo_Settings.php',
     'WaffoPancake\\Webhook\\Waffo_Webhook_Controller' => $baseDir . '/includes/Webhook/Waffo_Webhook_Controller.php',
+    'WaffoPancake\\Webhook\\Webhook_Registration' => $baseDir . '/includes/Webhook/Webhook_Registration.php',
+    'WaffoPancake\\Webhook\\Webhook_Setup' => $baseDir . '/includes/Webhook/Webhook_Setup.php',
+    'WaffoPancake\\Webhook\\Webhook_Setup_Notice' => $baseDir . '/includes/Webhook/Webhook_Setup_Notice.php',
 );
