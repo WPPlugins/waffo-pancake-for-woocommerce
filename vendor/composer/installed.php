@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'waffo/waffo-pancake-woocommerce',
-        'pretty_version' => 'v0.1.4',
-        'version' => '0.1.4.0',
-        'reference' => 'd35744ff05659f38a391500cf0dc0fa56c9f9d39',
+        'pretty_version' => 'v0.1.5',
+        'version' => '0.1.5.0',
+        'reference' => 'd35e378d32de7ccffefddd45b0337a4e813bf3ff',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -11,9 +11,9 @@
     ),
     'versions' => array(
         'waffo/waffo-pancake-woocommerce' => array(
-            'pretty_version' => 'v0.1.4',
-            'version' => '0.1.4.0',
-            'reference' => 'd35744ff05659f38a391500cf0dc0fa56c9f9d39',
+            'pretty_version' => 'v0.1.5',
+            'version' => '0.1.5.0',
+            'reference' => 'd35e378d32de7ccffefddd45b0337a4e813bf3ff',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

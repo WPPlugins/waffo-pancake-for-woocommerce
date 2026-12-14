@@ -1,14 +1,14 @@
 <?php
 namespace WaffoPancake\Cron;
 
+use Automattic\WooCommerce\Utilities\OrderUtil;
+use WaffoPancake\Order\Checkout_Attempt;
 use WaffoPancake\Order\Waffo_Order_Sync;
+use WaffoPancake\Subscription\Subscription_Checkout;
 use WaffoPancake\Waffo_Settings;
 
 /**
  * WP-Cron胶水层：注册定时任务，筛选出需要对账的WC订单，交给 Waffo_Order_Reconciler。
- *
- * 依赖 wc_get_orders / wp_schedule_event 等WordPress运行时函数，无法在纯PHPUnit环境下
- * 单元测试，仅做 php -l 语法检查；可测的判断逻辑都在 Waffo_Order_Reconciler / Waffo_Order_Sync。
  *
  * 轮询窗口：
  *   - 下单后至少过 MIN_AGE 秒才查（给webhook留出正常送达的时间，避免与webhook竞争写订单）
@@ -23,6 +23,7 @@ class Waffo_Reconcile_Scheduler
 
     private const MIN_AGE_SECONDS = 10 * MINUTE_IN_SECONDS;
     private const MAX_AGE_SECONDS = 3 * DAY_IN_SECONDS;
+    private const PAGE = 'waffo_reconcile_page';
     private const BATCH_SIZE = 50;
 
     public static function register(): void
@@ -56,6 +57,7 @@ class Waffo_Reconcile_Scheduler
 
     public static function deactivate(): void
     {
+        delete_option(self::PAGE);
         $timestamp = wp_next_scheduled(self::HOOK);
         if ($timestamp) {
             wp_unschedule_event($timestamp, self::HOOK);
@@ -112,29 +114,47 @@ class Waffo_Reconcile_Scheduler
      */
     private static function find_orders_awaiting_payment(): array
     {
+        $page = max(1, (int) get_option(self::PAGE, 1));
+        $orders = self::batch(($page - 1) * self::BATCH_SIZE);
+        if (!$orders && $page > 1) {
+            $page = 1;
+            $orders = self::batch(0);
+        }
+        update_option(self::PAGE, count($orders) === self::BATCH_SIZE ? $page + 1 : 1, false);
+        return array_map('strval', $orders);
+    }
+
+    private static function batch(int $offset): array
+    {
         $now = time();
-
-        $orders = wc_get_orders([
-            'status'         => ['on-hold', 'pending'],
-            'payment_method' => Waffo_Settings::GATEWAY_ID,
-            'limit'          => self::BATCH_SIZE,
-            'orderby'        => 'date',
-            'order'          => 'ASC',
-            'date_created'   => ($now - self::MAX_AGE_SECONDS) . '...' . ($now - self::MIN_AGE_SECONDS),
-            'return'         => 'ids',
-            // 只对账真正发起过Waffo结账的订单（process_payment成功创建session后才会写这个meta）
-            'meta_query'     => [
-                [
-                    'key'     => \WaffoPancake\Subscription\Subscription_Checkout::SUBSCRIPTION,
-                    'compare' => 'NOT EXISTS',
-                ],
-                [
-                    'key'     => '_waffo_checkout_session_id',
-                    'compare' => 'EXISTS',
-                ],
+        $from = $now - self::MAX_AGE_SECONDS;
+        $to = $now - self::MIN_AGE_SECONDS;
+        $query = [
+            'offset' => $offset,
+            'orderby' => 'ID',
+            'order' => 'ASC',
+            'meta_query' => [
+                ['key' => Subscription_Checkout::SUBSCRIPTION, 'compare' => 'NOT EXISTS'],
+                ['key' => Checkout_Attempt::SESSION, 'compare' => 'EXISTS'],
             ],
-        ]);
+        ];
+        if (OrderUtil::custom_orders_table_usage_is_enabled()) {
+            return wc_get_orders($query + [
+                'type' => 'shop_order', 'status' => ['on-hold', 'pending'],
+                'payment_method' => Waffo_Settings::GATEWAY_ID, 'date_created' => "$from...$to",
+                'limit' => self::BATCH_SIZE, 'return' => 'ids',
+            ]);
+        }
 
-        return array_map('strval', is_array($orders) ? $orders : []);
+        // WooCommerce only supports meta_query on HPOS. Legacy orders are WordPress posts.
+        $query['meta_query'][] = ['key' => '_payment_method', 'value' => Waffo_Settings::GATEWAY_ID];
+        return get_posts($query + [
+            'post_type' => 'shop_order', 'post_status' => ['wc-on-hold', 'wc-pending'],
+            'numberposts' => self::BATCH_SIZE, 'fields' => 'ids',
+            'date_query' => [[
+                'column' => 'post_date_gmt', 'inclusive' => true,
+                'after' => gmdate('Y-m-d H:i:s', $from), 'before' => gmdate('Y-m-d H:i:s', $to),
+            ]],
+        ]);
     }
 }
