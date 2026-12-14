@@ -52,17 +52,67 @@ class Waffo_Api_Client
         return $session;
     }
 
-    public function verify_onetime_product(string $id, string $store): void
+    /** Prevent a mismatched product ID from turning a one-time purchase into recurring billing. */
+    public function verify_product(string $id, string $store, ?string $period): void
     {
+        $selection = $period === null
+            ? 'onetimeProduct(id: $id) { id storeId status }'
+            : 'subscriptionProduct(id: $id) { id storeId status billingPeriod }';
         $result = $this->post('/v1/graphql', [
-            'query'     => 'query CheckoutProduct($id: String!) { product: onetimeProduct(id: $id) { id storeId status } }',
+            'query'     => 'query CheckoutProduct($id: String!) { product: ' . $selection . ' }',
             'variables' => ['id' => $id],
         ]);
         $product = $result['data']['product'] ?? [];
         if (!empty($result['errors']) || $store === '' || ($product['storeId'] ?? '') !== $store
             || ($product['id'] ?? '') !== $id || ($product['status'] ?? '') !== 'active'
+            || ($product['billingPeriod'] ?? null) !== $period
         ) {
-            throw new Waffo_Api_Exception('Check the linked one-time product and store.', 200, 'product_mismatch');
+            throw new Waffo_Api_Exception('Check the linked product, store, product type and billing period.', 200, 'product_mismatch');
+        }
+    }
+
+    /** Webhooks carry a calendar date. Only the order API supplies the paid-through instant. */
+    public function subscription_period_end(
+        string $id,
+        string $store,
+        string $external_id,
+        bool $test_mode,
+        ?int $period
+    ): int {
+        $result = $this->post('/v1/graphql', [
+            'query' => 'query SubscriptionPeriod($id: String!) { subscriptionOrder(id: $id) {'
+                . ' id storeId orderMerchantExternalId testMode currentPeriodNumber currentPeriodEnd } }',
+            'variables' => ['id' => $id],
+        ]);
+        $order = $result['data']['subscriptionOrder'] ?? [];
+        if (!empty($result['errors']) || $store === '' || ($order['id'] ?? null) !== $id
+            || ($order['storeId'] ?? null) !== $store || ($order['testMode'] ?? null) !== $test_mode
+            || ($order['orderMerchantExternalId'] ?? null) !== $external_id) {
+            throw new Waffo_Api_Exception('Could not verify the subscription order.');
+        }
+        if ($period !== null && ($order['currentPeriodNumber'] ?? 0) < $period) {
+            throw new Waffo_Api_Exception('The subscription period is not available yet.');
+        }
+
+        $value = $order['currentPeriodEnd'] ?? null;
+        if (is_string($value)) {
+            foreach ([\DateTimeInterface::RFC3339_EXTENDED, \DateTimeInterface::RFC3339] as $format) {
+                $date = \DateTimeImmutable::createFromFormat($format, $value);
+                $errors = \DateTimeImmutable::getLastErrors();
+                if ($date && empty($errors['warning_count']) && empty($errors['error_count'])) {
+                    return $date->getTimestamp();
+                }
+            }
+        }
+        throw new Waffo_Api_Exception('Missing or invalid subscription period end.');
+    }
+
+    public function cancel_subscription(string $id): void
+    {
+        $result = $this->post('/v1/actions/subscription-order/cancel-order', ['orderId' => $id]);
+        if (($result['data']['orderId'] ?? '') !== $id
+            || !in_array($result['data']['status'] ?? null, ['canceling', 'canceled', 'closed'], true)) {
+            throw new Waffo_Api_Exception('Pancake did not confirm cancellation.');
         }
     }
 

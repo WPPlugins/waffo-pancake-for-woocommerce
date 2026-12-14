@@ -3,7 +3,7 @@
  * Plugin Name:          Waffo Pancake for WooCommerce
  * Plugin URI:           https://github.com/waffo-com/waffo-pancake-woocommerce
  * Description:          Accept payments via Waffo Pancake hosted checkout. Waffo Pancake acts as Merchant of Record for software and digital products.
- * Version:              0.1.3
+ * Version:              0.1.4
  * Author:               Waffo
  * Author URI:           https://waffo.ai
  * Requires at least:    6.5
@@ -20,7 +20,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('WAFFO_PANCAKE_WC_VERSION', '0.1.3');
+define('WAFFO_PANCAKE_WC_VERSION', '0.1.4');
 define('WAFFO_PANCAKE_WC_PLUGIN_FILE', __FILE__);
 define('WAFFO_PANCAKE_WC_PLUGIN_DIR', plugin_dir_path(__FILE__));
 
@@ -65,6 +65,8 @@ add_action('plugins_loaded', function () {
     });
 
     \WaffoPancake\Product\Waffo_Product_Fields::register();
+
+    \WaffoPancake\Subscription\Subscription_Cancellation::register();
 
     // 给本网关的WC退款记录打标识，refund.failed 时据此撤销（见 Waffo_Order_Sync::roll_back_refund）
     add_action('woocommerce_create_refund', [\WaffoPancake\Gateway\WC_Gateway_Waffo_Pancake::class, 'tag_refund'], 10, 2);

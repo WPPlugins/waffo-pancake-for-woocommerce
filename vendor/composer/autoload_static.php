@@ -38,6 +38,9 @@ class ComposerStaticInita26c4bdad765cb846dff11dbf2a26773
         'WaffoPancake\\Signing\\Waffo_Signer' => __DIR__ . '/../..' . '/includes/Signing/Waffo_Signer.php',
         'WaffoPancake\\Signing\\Waffo_Webhook_Public_Keys' => __DIR__ . '/../..' . '/includes/Signing/Waffo_Webhook_Public_Keys.php',
         'WaffoPancake\\Signing\\Waffo_Webhook_Verifier' => __DIR__ . '/../..' . '/includes/Signing/Waffo_Webhook_Verifier.php',
+        'WaffoPancake\\Subscription\\Subscription_Cancellation' => __DIR__ . '/../..' . '/includes/Subscription/Subscription_Cancellation.php',
+        'WaffoPancake\\Subscription\\Subscription_Checkout' => __DIR__ . '/../..' . '/includes/Subscription/Subscription_Checkout.php',
+        'WaffoPancake\\Subscription\\Subscription_Sync' => __DIR__ . '/../..' . '/includes/Subscription/Subscription_Sync.php',
         'WaffoPancake\\Waffo_Settings' => __DIR__ . '/../..' . '/includes/Waffo_Settings.php',
         'WaffoPancake\\Webhook\\Waffo_Webhook_Controller' => __DIR__ . '/../..' . '/includes/Webhook/Waffo_Webhook_Controller.php',
     );
