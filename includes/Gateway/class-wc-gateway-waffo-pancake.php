@@ -6,6 +6,8 @@ namespace WaffoPancake\Gateway;
 
 use WaffoPancake\Order\Checkout_Attempt;
 use WaffoPancake\Order\Order_Lock;
+use WaffoPancake\Native\Records;
+use WaffoPancake\Native\Subscriptions;
 use WaffoPancake\Subscription\Subscription_Checkout;
 
 if (!defined('ABSPATH')) {
@@ -112,6 +114,13 @@ class WC_Gateway_Waffo_Pancake extends \WC_Payment_Gateway
                 'description' => 'Tax category for pricing (e.g. "digital_goods", "saas"). See your Waffo Dashboard for valid values. Note: this gateway assumes your WooCommerce prices include tax (WooCommerce setting "Prices entered with tax" = Yes). If your store uses tax-exclusive pricing, contact support before enabling this gateway.',
                 'default'     => 'digital_goods',
             ],
+            'native' => [
+                'title' => __('Built-in subscriptions', 'waffo-pancake-for-woocommerce'),
+                'type' => 'checkbox',
+                'label' => __('Enable Pancake subscriptions without an extra extension', 'waffo-pancake-for-woocommerce'),
+                'description' => __('Save, check webhook setup, then edit a virtual simple product. The first checkout creates its Pancake plan. Disabling sales does not stop existing charges. Keep the plugin active for protected pages.', 'waffo-pancake-for-woocommerce'),
+                'default' => 'no',
+            ],
             'debug' => [
                 'title'   => 'Debug Log',
                 'type'    => 'checkbox',
@@ -194,6 +203,9 @@ class WC_Gateway_Waffo_Pancake extends \WC_Payment_Gateway
             return ['result' => 'failure'];
         }
 
+        if ($product->native) {
+            return \WaffoPancake\Native\Checkout::start($order);
+        }
         $subscription_id = $product->period !== null ? Subscription_Checkout::for_order($order, $product->period) : null;
         if ($subscription_id instanceof \WP_Error) {
             wc_add_notice($subscription_id->get_error_message(), 'error');
@@ -290,14 +302,24 @@ class WC_Gateway_Waffo_Pancake extends \WC_Payment_Gateway
         // 发给Waffo的priceSnapshot.amount保持一致（两者都源自$order->get_total()，
         // 见build_price_snapshot_amount()的同一约束）。
         $refund_amount = $amount !== null ? (string) $amount : $order->get_total();
+        $refund_ref = self::$pending_refund_ref;
+        self::$pending_refund_ref = null;
+
+        if ($order->get_meta(Records::PLAN) || $order->get_meta(Records::CHARGE)) {
+            try {
+                $verified = Subscriptions::can_refund($order, $payment_id);
+            } catch (\Throwable $e) {
+                $verified = false;
+            }
+            if (!$verified) {
+                return new \WP_Error('waffo_unverified_refund', __('Could not verify this subscription payment in the configured store. Check the subscription before retrying.', 'waffo-pancake-for-woocommerce'));
+            }
+        }
 
         try {
             $client = $this->build_api_client();
 
             $display_amount = \WaffoPancake\Money\Waffo_Money::from_order_total($refund_amount, $order->get_currency());
-
-            $refund_ref = self::$pending_refund_ref;
-            self::$pending_refund_ref = null;
 
             $ticket = $client->create_refund_ticket($payment_id, $display_amount, $order->get_currency(), $reason ?: 'Refund requested via WooCommerce', $refund_ref);
 
