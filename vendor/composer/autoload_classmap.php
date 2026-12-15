@@ -30,6 +30,7 @@ return array(
     'WaffoPancake\\Native\\Payments' => $baseDir . '/includes/Native/Payments.php',
     'WaffoPancake\\Native\\Product_Editor' => $baseDir . '/includes/Native/Product_Editor.php',
     'WaffoPancake\\Native\\Records' => $baseDir . '/includes/Native/Records.php',
+    'WaffoPancake\\Native\\Storefront' => $baseDir . '/includes/Native/Storefront.php',
     'WaffoPancake\\Native\\Subscriptions' => $baseDir . '/includes/Native/Subscriptions.php',
     'WaffoPancake\\Order\\Checkout_Attempt' => $baseDir . '/includes/Order/Checkout_Attempt.php',
     'WaffoPancake\\Order\\Checkout_Expiry' => $baseDir . '/includes/Order/Checkout_Expiry.php',

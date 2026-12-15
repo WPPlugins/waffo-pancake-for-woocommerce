@@ -3,7 +3,7 @@
  * Plugin Name:          Waffo Pancake for WooCommerce
  * Plugin URI:           https://github.com/waffo-com/waffo-pancake-woocommerce
  * Description:          Accept payments via Waffo Pancake hosted checkout. Waffo Pancake acts as Merchant of Record for software and digital products.
- * Version:              0.1.8
+ * Version:              0.1.9
  * Author:               Waffo
  * Author URI:           https://waffo.ai
  * Requires at least:    6.5
@@ -20,7 +20,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('WAFFO_PANCAKE_WC_VERSION', '0.1.8');
+define('WAFFO_PANCAKE_WC_VERSION', '0.1.9');
 define('WAFFO_PANCAKE_WC_PLUGIN_FILE', __FILE__);
 define('WAFFO_PANCAKE_WC_PLUGIN_DIR', plugin_dir_path(__FILE__));
 
@@ -69,6 +69,7 @@ add_action('plugins_loaded', function () {
     \WaffoPancake\Product\Waffo_Product_Fields::register();
     \WaffoPancake\Native\Subscriptions::register();
     \WaffoPancake\Native\Product_Editor::register();
+    \WaffoPancake\Native\Storefront::register();
     \WaffoPancake\Native\Account::register();
     \WaffoPancake\Native\Access::register();
     \WaffoPancake\Native\Guards::register();

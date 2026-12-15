@@ -45,6 +45,7 @@ class ComposerStaticInita26c4bdad765cb846dff11dbf2a26773
         'WaffoPancake\\Native\\Payments' => __DIR__ . '/../..' . '/includes/Native/Payments.php',
         'WaffoPancake\\Native\\Product_Editor' => __DIR__ . '/../..' . '/includes/Native/Product_Editor.php',
         'WaffoPancake\\Native\\Records' => __DIR__ . '/../..' . '/includes/Native/Records.php',
+        'WaffoPancake\\Native\\Storefront' => __DIR__ . '/../..' . '/includes/Native/Storefront.php',
         'WaffoPancake\\Native\\Subscriptions' => __DIR__ . '/../..' . '/includes/Native/Subscriptions.php',
         'WaffoPancake\\Order\\Checkout_Attempt' => __DIR__ . '/../..' . '/includes/Order/Checkout_Attempt.php',
         'WaffoPancake\\Order\\Checkout_Expiry' => __DIR__ . '/../..' . '/includes/Order/Checkout_Expiry.php',
