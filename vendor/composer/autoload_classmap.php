@@ -37,6 +37,7 @@ return array(
     'WaffoPancake\\Native\\Subscriptions' => $baseDir . '/includes/Native/Subscriptions.php',
     'WaffoPancake\\Order\\Checkout_Attempt' => $baseDir . '/includes/Order/Checkout_Attempt.php',
     'WaffoPancake\\Order\\Checkout_Expiry' => $baseDir . '/includes/Order/Checkout_Expiry.php',
+    'WaffoPancake\\Order\\External_Refund' => $baseDir . '/includes/Order/External_Refund.php',
     'WaffoPancake\\Order\\Order_Lock' => $baseDir . '/includes/Order/Order_Lock.php',
     'WaffoPancake\\Order\\Order_Status_Mapper' => $baseDir . '/includes/Order/Order_Status_Mapper.php',
     'WaffoPancake\\Order\\Payment_Confirmation' => $baseDir . '/includes/Order/Payment_Confirmation.php',
